@@ -84,6 +84,15 @@ later nobody remembers *why*, the decision is re-debated, or new work quietly co
 | `trigger` | Jira commented/created issue, Confluence created/updated page |
 | `jira:issuePanel`, `jira:globalPage`, `confluence:contentBylineItem` | UI Kit (native render) |
 
+## Install (production, one click)
+
+Install WhyLine on your Atlassian site (Jira required, Confluence optional) with this
+installation link (production v2.0.0):
+
+[Install WhyLine](https://developer.atlassian.com/console/install/abcee4f7-92dc-48e1-b715-fafa646b30ae?signature=AYABeMW9o1YS9ZpaOk%2FRmwBxF%2FcAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBa93wtjQe6H6uiOjcm3e1GwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDFEiwjqnVtsWc15pNgIBEIA7Pii3gqtsikamIQvcjdyXZ74rMUEZjPG1ZD6TcV0Qo5MGEMq8bXmoT5bkl%2Fd0n61n6QfVySDMvlcZq%2FcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGo7XOXSGS2eiEzlZM88nH0AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMTJOi29D0nrFUQOOHAgEQgDvfbZLiULzDG1qVvb4Ef5PRQxRatv8VP8cegh0UAHlopLZk2Ah34zNTT5GJ4ms48tR8y6QoHvBYrIiYdAAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEARYwfjfl4LxcXljzr5ABGJMAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwwQ5aph5deU7akEgECARCAO1Th9wJPmL7k1VCJxXkUm56iGo%2Fx1NZTIYoT%2BU%2FJ8RWqZU1offIaFSw6VVQYncLlyfRWpIh5MNrNbb3oAgAAAAAMAAAQAAAAAAAAAAAAAAAAALeRPcYDLg9eth3T05kaD%2B3%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJ9tUDh2QPDF2hkV2SHzeQNqKUZvqgKbTXMWFepeA1T6avevTlprGnjUZ3QZg%2F5zWJonnccAjv37m4l1xcx9qGCjWs%3D&product=jira&product=confluence)
+
+Then follow [Try it](#try-it). To build and deploy it yourself, see below.
+
 ## Install (development)
 
 Requirements: Node 22 or 24 LTS, Forge CLI 16+, an Atlassian Cloud developer site with Jira,
