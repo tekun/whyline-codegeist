@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, Heading, Inline, Select, Spinner, Stack, Text, Textfield } from '@forge/react';
+import ForgeReconciler, { Button, Inline, Select, Spinner, Stack, Text, Textfield } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { DecisionCard } from './common';
 
@@ -27,7 +27,6 @@ function Register() {
 
   return (
     <Stack space="space.200">
-      <Heading size="large">WhyLine decision register</Heading>
       <Text>Every decision captured from Jira and Confluence, with its rationale and source.</Text>
 
       <Inline space="space.100" alignBlock="end">

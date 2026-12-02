@@ -160,7 +160,10 @@ export function extractFromText(text, source) {
       if (split) {
         head = split.head;
         rationale = implicitReason = split.rationale;
-      } else if (next && s.split(/\s+/).length <= 8 && !/\?\s*$/.test(next) && scoreSentence(next) === 0 && next.length < 200) {
+      } else if (next && (s.split(/\s+/).length <= 8 || EVIDENCE_RE.test(next)) && !/\?\s*$/.test(next)
+        && !CLAUSE_STOP_RE.test(next) && scoreSentence(next) === 0 && next.length < 200) {
+        // Short decision + any plain follow-up, or a longer decision + a follow-up that
+        // carries evidence ("Newsletter sponsorships were 3x the cost per lead.").
         rationale = implicitReason = next.trim();
       }
     }

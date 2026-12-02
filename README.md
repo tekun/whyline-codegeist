@@ -91,7 +91,7 @@ Confluence and Rovo.
 
 ```bash
 npm install
-npm test                      # 47 unit tests (incl. 18 messy real-world sentences), no Atlassian account needed
+npm test                      # 51 unit tests (incl. 20 messy real-world sentences), no Atlassian account needed
 npm run demo                  # prints what the agent would answer for the sample launch project
 
 forge login                   # or set FORGE_EMAIL and FORGE_API_TOKEN
@@ -127,28 +127,31 @@ and WhyLine still answers from its own log, with a note that the graph had nothi
 
 ## Testing the extractor on messy prose
 
-`test/extractor-messy.test.js` holds 18 realistic sentences: 9 real decisions written casually
+`test/extractor-messy.test.js` holds 20 realistic sentences: 10 real decisions written casually
 ("Going with Adyen. Stripe's EU fees killed the margin.", "ok so we're going with Postgres, Mongo was a
 pain to operate", "Scratch that, we're NOT moving to usage-based pricing after all.") and 9 traps
-(questions, hypotheticals, "we decided nothing", decisions that were later reversed or cancelled).
-The first run failed 9 of 18; the rules in `src/lib/extract.js` were extended until all pass.
+(questions, hypotheticals, "we decided nothing", decisions that were later reversed or cancelled), plus
+a long decision followed by unrelated chatter that must not be taken as its reason.
+The first run failed 9 of 18; the rules in `src/lib/extract.js` were extended until all pass. A live
+comment found during testing (a long casual decision with its reason in the next sentence and no
+"because") was added as a regression case.
 
 ## Known limitations (honest)
 
 - **Heuristic extraction.** Rules, not a language model. They cover the patterns above, but implicit
   decisions without any cue word ("Adyen it is") or long multi-paragraph reasoning can be missed or get
   a partial rationale. Every capture is a candidate until a human confirms it.
-- **One store per installation.** Jira and Confluence are separate installations today, each with its
-  own Forge storage, and the agent appears once per installation in the Rovo picker. Linking across
-  products therefore relies on the cross-product search at Confirm time; a single cross-context
-  installation (planned) would give one shared store and one agent entry.
-- **Teamwork Graph is read-only and asUser only.** "Who to ask" from the graph only appears in user
-  contexts (issue panel, agent, MCP), not in trigger logs. On a fresh developer site with no teams the
-  graph part is usually empty and WhyLine falls back to the decision maker and confirmer.
-- **Verified so far:** unit tests, `forge lint`, deploy v4.x to development, installs on two sites,
-  and the issue-created trigger logging conflicts with the record-based "who to ask". The live
-  Teamwork Graph answer and the cross-product "Also recorded in" link on Confirm still need a check in
-  the browser; Teamwork Graph does not accept API tokens, so it cannot be tested from a script.
+- **Cross-context install.** WhyLine is one app with Jira required and Confluence optional, so a
+  site has one shared store and one agent entry in Rovo. Comments and pages created before the app
+  was installed are not captured automatically: use **Scan issue for decisions** (or the byline scan).
+- **Teamwork Graph is read-only, asUser only, and sometimes rejected.** "Who to ask" from the graph
+  only appears in user contexts (issue panel, agent, MCP), not in trigger logs. In our tests roughly
+  half of the graph calls made by the app were rejected by the server ("User is not permitted to query
+  this organization") while the same query worked from the signed-in browser. WhyLine caches, retries
+  once and otherwise falls back to the decision maker and confirmer from the record, saying so.
+- **Verified on a live site:** capture from comments and pages, Confirm, conflict flag with Source and
+  "Also recorded in", Rovo answers with citations, live "Who to ask" from the graph (when not rejected).
+  External MCP clients have not been tested end to end yet.
 - **No user interviews yet**; demand evidence comes from Atlassian Community threads.
 
 ## Project layout

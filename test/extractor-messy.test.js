@@ -12,6 +12,16 @@ const SRC = { type: 'jira-comment', id: 'MSG-1#1', title: 'MSG-1', url: 'https:/
 // Real decisions written the way people actually write them.
 const DECISIONS = [
   {
+    // Live WLD-4 comment: long casual decision, reason in the next sentence without "because".
+    text: "ok so we're going with weekly LinkedIn carousel posts for the Aurora launch... Newsletter sponsorships were 3x the cost per lead.",
+    statement: /LinkedIn carousel/, rationale: /3x the cost per lead/, alternative: /Newsletter/,
+  },
+  {
+    // A long decision followed by unrelated chatter must not borrow it as a reason.
+    text: "We decided to move the Aurora webinar to the 15 October slot for the EMEA audience. Thanks everyone for joining today.",
+    statement: /15 October/, rationale: /^$/,
+  },
+  {
     text: "Going with Adyen. Stripe's EU fees killed the margin.",
     statement: /Adyen/, rationale: /EU fees/, alternative: /Stripe/,
   },
