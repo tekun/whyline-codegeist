@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhyLine documentation</title>
+<meta name="description" content="How to install, set up and use WhyLine, the decision memory app for Jira and Confluence.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><img src="logo.png" alt=""><a class="brand" href="index.html">WhyLine</a><nav><a href="index.html" aria-current="page">Documentation</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></nav></div></header>
+<main><div class="wrap">
+
+<h1>WhyLine documentation</h1>
+<p class="meta">Decision memory for Jira and Confluence &middot; Updated 3 December 2026</p>
+<p>WhyLine finds decisions in Jira comments, work items and Confluence pages, keeps them in a linked decision log, and answers "why did we decide X?" with a link to the source. When new work contradicts an earlier decision, it warns you and tells you who to ask. It runs entirely on Atlassian Forge: no external servers and no data sent outside Atlassian.</p>
+
+<h2>Requirements</h2>
+<ul>
+<li>Jira Cloud (required). Confluence Cloud is optional but recommended.</li>
+<li>Rovo enabled on the site to use the WhyLine agent. The Jira panel, decision register and Confluence byline work without Rovo.</li>
+<li>Teamwork Graph features ("who to ask", linked pull requests) need an admin to approve the <code>read:graph:*</code> scopes. Without them WhyLine still works and says the graph had no data.</li>
+</ul>
+
+<h2>Install</h2>
+<ol>
+<li>A site admin installs WhyLine from the Atlassian Marketplace and approves the requested permissions.</li>
+<li>Install it for Jira, and for Confluence if you want page capture and the page byline.</li>
+<li>Nothing else to configure. WhyLine starts capturing from new comments and pages right away.</li>
+</ol>
+<p class="note">Comments and pages written before installation are not captured automatically. Open the work item's <strong>WhyLine decisions</strong> panel and click <strong>Scan issue for decisions</strong>, or open <strong>Decisions</strong> in a Confluence page byline and scan the page.</p>
+
+<h2>Everyday use</h2>
+<h3>1. Capture</h3>
+<p>Write decisions the way you normally do, for example: <em>"We decided to go with per-seat pricing instead of usage-based pricing because finance needs predictable revenue."</em> WhyLine recognises decision wording ("we decided", "we agreed", "going with", <code>Decision:</code> lines, Confluence decision items), the reason ("because ...") and rejected alternatives ("instead of", "rather than"). Questions and hypotheticals are ignored.</p>
+<h3>2. Confirm</h3>
+<p>Each capture starts as a <em>proposed</em> candidate. In the Jira work item panel (open it from the work item's app actions), the Confluence byline, or <strong>Apps &gt; WhyLine decision register</strong>, click <strong>Confirm decision</strong> or <strong>Not a decision</strong>. Re-scans never undo a human review.</p>
+<h3>3. Ask why</h3>
+<p>In Rovo Chat, choose the <strong>WhyLine</strong> agent and ask, for example, <em>"Why did we choose per-seat pricing?"</em> The answer includes the decision, the recorded reason, the alternatives, the date and a link to the Jira comment or Confluence page. If no reason was recorded, it says so instead of guessing.</p>
+<h3>4. Catch contradictions</h3>
+<p>When a new work item reintroduces a rejected alternative or reverses a decision, the WhyLine panel shows "This work may contradict an earlier decision" with the earlier decision, its source and who to ask. You can also ask the agent: <em>"Does this work item contradict any earlier decision?"</em></p>
+<h3>5. Change your mind on purpose</h3>
+<p>Ask the agent to supersede a decision. The old and new decisions stay linked, so future answers show the full history and the reason for the change.</p>
+
+<h2>Use from other AI tools (MCP)</h2>
+<p>WhyLine exposes its tools through Atlassian's MCP server. An org admin enables them in <strong>Atlassian Administration &gt; Apps &gt; Sites &gt; (site) &gt; Connected apps &gt; WhyLine &gt; Tools</strong>. The client signs in with the user's Atlassian account, so users only see sources they can already open. This path is new and has had limited testing.</p>
+
+<h2>Permissions</h2>
+<p>Actions started by a person (agent, MCP, panels) run as that person, so WhyLine never shows a source the person cannot open. Automatic capture from new comments and pages runs as the app.</p>
+
+<div class="table-scroll"><table>
+<tr><th>Scope</th><th>Why WhyLine needs it</th></tr>
+<tr><td><code>storage:app</code></td><td>Store the decision log (decision records and conflict-check results) in Forge storage on your site.</td></tr>
+<tr><td><code>read:jira-work</code></td><td>Read work item descriptions and comments to find decision statements, search work items for related decisions, and check new work items for conflicts.</td></tr>
+<tr><td><code>read:jira-user</code></td><td>Show the display name of the person who made or confirmed a decision.</td></tr>
+<tr><td><code>read:confluence-content.summary</code>, <code>read:page:confluence</code></td><td>Read Confluence pages (including native decision items) to capture decisions and to cite the page.</td></tr>
+<tr><td><code>search:confluence</code></td><td>Find the same decision recorded on other pages ("Also recorded in").</td></tr>
+<tr><td><code>read:confluence-user</code></td><td>Show the display name of a Confluence page author.</td></tr>
+<tr><td><code>read:graph:issue:jira</code>, <code>read:graph:issue-comment:jira</code>, <code>read:graph:page:confluence</code></td><td>Teamwork Graph: follow the links between a decision's source and related work.</td></tr>
+<tr><td><code>read:graph:user:atlassian</code>, <code>read:graph:team:atlassian</code></td><td>Teamwork Graph: suggest "who to ask" (page owners, contributors, team members) about a decision.</td></tr>
+<tr><td><code>read:graph:pull-request:external</code></td><td>Teamwork Graph: show pull requests linked to the work item where a decision was made.</td></tr>
+</table></div>
+
+
+<h2>Data</h2>
+<p>All data stays in Forge storage on your Atlassian site. See the <a href="privacy.html">privacy policy</a> for exactly what is stored, including Atlassian account IDs.</p>
+
+<h2>Limitations</h2>
+<ul>
+<li>Capture uses rules, not a language model. Decisions without any decision wording can be missed, and a reason can be partial. Every capture waits for a human to confirm it.</li>
+<li>One shared decision log per site (Jira and Confluence together).</li>
+<li>Teamwork Graph calls are sometimes refused by the platform; WhyLine then falls back to the decision maker and confirmer stored in the record and says so.</li>
+<li>English decision wording works best.</li>
+</ul>
+
+<h2>Uninstall</h2>
+<p>Uninstall from <strong>Administration &gt; Apps &gt; Manage apps</strong>. Atlassian then deletes the app's Forge storage under its standard retention policy (see <a href="privacy.html">privacy</a>).</p>
+
+<h2>Help</h2>
+<p>See <a href="support.html">support</a>. Source code and issue tracker: <a href="https://github.com/tekun/whyline-codegeist">https://github.com/tekun/whyline-codegeist</a>.</p>
+
+</div></main>
+<footer><div class="wrap">WhyLine is made by Honeyloft Studio. Contact: <a href="mailto:untukkaya@gmail.com">untukkaya@gmail.com</a> &middot; <a href="https://github.com/tekun/whyline-codegeist">Source code (MIT)</a>. Jira, Confluence, Rovo and Atlassian are trademarks of Atlassian; WhyLine is not made or endorsed by Atlassian.</div></footer>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhyLine privacy policy</title>
+<meta name="description" content="What data the WhyLine app for Jira and Confluence reads, stores and shares.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap"><img src="logo.png" alt=""><a class="brand" href="index.html">WhyLine</a><nav><a href="index.html">Documentation</a><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms</a><a href="support.html">Support</a></nav></div></header>
+<main><div class="wrap">
+
+<h1>Privacy policy</h1>
+<p class="meta">WhyLine for Jira and Confluence &middot; Provided by Honeyloft Studio &middot; Last updated 3 December 2026</p>
+
+<p>This policy explains what the WhyLine app ("WhyLine", "the app") does with data when it is installed on an Atlassian Cloud site. "We" means Honeyloft Studio, the developer of WhyLine. Contact: <a href="mailto:untukkaya@gmail.com">untukkaya@gmail.com</a>.</p>
+
+<h2>Summary</h2>
+<ul>
+<li>WhyLine runs entirely on Atlassian Forge. It has no servers of its own and sends no data outside Atlassian (the app declares no external egress).</li>
+<li>It stores a decision log in Forge storage on your site. Each decision record includes the <strong>Atlassian account ID</strong> (and display name) of the person who wrote the decision, and the account ID of the person who confirmed or rejected it.</li>
+<li>We do not sell data, show ads, use cookies, or run analytics or tracking. WhyLine does not call any external AI or language model.</li>
+</ul>
+
+<h2>Data WhyLine reads</h2>
+<p>To do its job, WhyLine reads, through Atlassian APIs:</p>
+<ul>
+<li>Jira work items: summary, description, comments, reporter and comment authors.</li>
+<li>Confluence pages: title, body (including decision items) and author.</li>
+<li>User display names, looked up by Atlassian account ID.</li>
+<li>Teamwork Graph data (when the admin approves it): page owners and contributors, team memberships and pull requests linked to a work item. Used only to answer "who to ask" at the moment of the request.</li>
+</ul>
+<p>Requests made by a person (Rovo agent, MCP tools, panels) run with that person's permissions. Automatic capture from new comments and pages runs as the app.</p>
+
+<h2>Data WhyLine stores</h2>
+<p>WhyLine stores data only in Atlassian-hosted Forge storage (key-value store) that belongs to your site's installation:</p>
+<div class="table-scroll"><table>
+<tr><th>What</th><th>Details</th></tr>
+<tr><td>Decision records</td><td>Decision statement, reason, rejected alternatives, status (proposed, confirmed, rejected, superseded), links between decisions, confidence, timestamps, and a citation to the source: work item key or page ID, title and URL.</td></tr>
+<tr><td>People on a decision record</td><td><strong>Atlassian account ID and display name of the author</strong> of the comment, work item or page the decision came from, and the <strong>Atlassian account ID of the person who confirmed or rejected</strong> the decision in WhyLine.</td></tr>
+<tr><td>Conflict-check results</td><td>For a work item that was checked: the matching decisions and the "who to ask" list, which can include display names and account IDs of related people and team names.</td></tr>
+</table></div>
+<p>Display names are also cached in the app's memory for a short time to avoid repeated lookups. WhyLine does not store email addresses, passwords, API tokens or file attachments.</p>
+
+<h2>Where the data is and who can see it</h2>
+<ul>
+<li>Forge storage is hosted by Atlassian in the same region as your Jira or Confluence site and follows your site's data residency (see Atlassian's Forge documentation).</li>
+<li>Users of your site see decisions in the WhyLine panel, decision register, Confluence byline and Rovo. Sources are fetched with the viewer's own permissions.</li>
+<li>We, the developer, cannot browse your site's stored data. We can see the app's Forge logs, described below.</li>
+</ul>
+
+<h2>Logs</h2>
+<p>The Forge platform keeps app logs on Atlassian infrastructure that we can view for troubleshooting. WhyLine's logs can contain work item keys, short search phrases, counts of captured decisions, names in "who to ask" summaries, and error messages. Atlassian controls how long Forge logs are kept.</p>
+
+<h2>Sharing</h2>
+<p>We do not share data with any third party. The only processor is Atlassian, which hosts the app on Forge. When you use the WhyLine agent in Rovo, Rovo (an Atlassian service) processes the conversation under Atlassian's own terms.</p>
+
+<h2>Retention and deletion</h2>
+<ul>
+<li>Data is kept while the app is installed, so the decision history stays available.</li>
+<li>When the app is uninstalled, Atlassian deletes its Forge storage under Atlassian's data retention policy. If the app is reinstalled within a short window, Atlassian may reconnect the earlier data.</li>
+<li>To remove data about a specific person, or if an Atlassian account has been closed, email <a href="mailto:untukkaya@gmail.com">untukkaya@gmail.com</a> and we will help remove the related records. Users can also mark captured items "Not a decision" in the app.</li>
+</ul>
+
+<h2>Your rights</h2>
+<p>Your organisation controls the content in its Atlassian site and is the controller of that data. For access, correction or deletion requests, contact your site admin or us at <a href="mailto:untukkaya@gmail.com">untukkaya@gmail.com</a>. We reply within 30 days.</p>
+
+<h2>Security</h2>
+<p>WhyLine uses only Atlassian's Forge platform, storage and permission model. It stores no credentials. Report a security issue to <a href="mailto:untukkaya@gmail.com">untukkaya@gmail.com</a> with the subject "WhyLine security".</p>
+
+<h2>Children</h2>
+<p>WhyLine is a business tool and is not directed at children.</p>
+
+<h2>Changes</h2>
+<p>We will update this page when the app's data handling changes and change the date at the top. Material changes will be noted in the Marketplace listing release notes.</p>
+
+</div></main>
+<footer><div class="wrap">WhyLine is made by Honeyloft Studio. Contact: <a href="mailto:untukkaya@gmail.com">untukkaya@gmail.com</a> &middot; <a href="https://github.com/tekun/whyline-codegeist">Source code (MIT)</a>. Jira, Confluence, Rovo and Atlassian are trademarks of Atlassian; WhyLine is not made or endorsed by Atlassian.</div></footer>
+</body>
+</html>

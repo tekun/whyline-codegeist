@@ -179,6 +179,13 @@ mcp/skill.md                 open skill for external MCP clients
 test/                        unit tests, fixtures, offline demo
 ```
 
+## Documentation, privacy and support
+
+- Documentation: https://tekun.github.io/whyline-codegeist/
+- Privacy policy: https://tekun.github.io/whyline-codegeist/privacy.html
+- Terms of use: https://tekun.github.io/whyline-codegeist/terms.html
+- Support: https://tekun.github.io/whyline-codegeist/support.html
+
 ## License
 
 MIT
