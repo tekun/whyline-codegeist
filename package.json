@@ -1,0 +1,22 @@
+{
+  "name": "whyline",
+  "version": "0.1.0",
+  "description": "WhyLine: decision memory for Jira and Confluence (Forge app with a Rovo agent, MCP tools and Teamwork Graph).",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "forge lint",
+    "demo": "node test/demo.js"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/bridge": "^7.4.0",
+    "@forge/kvs": "^2.1.3",
+    "@forge/react": "^12.6.0",
+    "@forge/resolver": "^2.0.2",
+    "react": "^18.3.1"
+  }
+}

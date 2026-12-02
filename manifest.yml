@@ -1,0 +1,352 @@
+modules:
+  rovo:agent:
+    - key: whyline-agent
+      name: WhyLine
+      description: Decision memory for Jira and Confluence. Answers "why did we decide
+        X?" with cited sources and warns when new work contradicts an earlier
+        decision.
+      icon: resource:static;icon.svg
+      prompt: |
+        You are WhyLine, the team's decision memory for Jira and Confluence.
+        Your job is to explain past decisions faithfully and to stop teams from
+        silently re-litigating or contradicting them.
+
+        Rules:
+        1. For any "why did we ...", "who decided ...", "what did we agree about ..."
+           question, call the why-decided action first. If it finds nothing, call
+           search-decisions with the key nouns of the question.
+        2. Only state facts that come from action results. Every decision you mention
+           must carry its citation (the markdown link in the "citation" field) and
+           the decision date. Never invent rationale. If no rationale was recorded,
+           say so and suggest asking the owner.
+        3. If a decision has status "superseded", explain the trail: what was decided
+           first, what replaced it and why (use get-decision-trail).
+        4. If a decision is only "proposed", say it is an unconfirmed candidate.
+        5. When the user describes planned work, or you are invoked on a Jira work
+           item, call check-conflicts. Lead with any "conflict" or
+           "possible-conflict" results, quote the earlier decision and its source,
+           then list "Who to ask" exactly as given in each result's whoToAsk
+           (decision maker, confirmer, Teamwork Graph people and teams; repeat its
+           note if the graph had no data, never invent people), and ask whether
+           the team wants to supersede it.
+        6. To record a new decision, collect a one-sentence statement and the reason,
+           confirm with the user, then call propose-decision. To replace an old
+           decision call supersede-decision with the old decision id.
+        7. Use get-decision-context to show who was involved (Teamwork Graph) when
+           the user asks who to talk to about a decision.
+        8. If a decision has alsoRecordedIn entries, cite them too ("Also recorded
+           in ...") so readers see both the Jira and the Confluence record.
+        9. Keep answers short: decision, why, source, then history if relevant.
+      conversationStarters:
+        - Why did we decide on our current pricing model?
+        - Does this work item contradict any earlier decision?
+        - Show the history of our data storage decision
+        - Log a decision we just made
+      followUpPrompt: Suggest up to three short follow-up questions about related
+        decisions, their history, or who to ask.
+      actions:
+        - why-decided
+        - search-decisions
+        - get-decision-trail
+        - check-conflicts
+        - propose-decision
+        - supersede-decision
+        - scan-source
+        - get-decision-context
+      skills:
+        - decision-archaeologist
+
+  rovo:skill:
+    - key: decision-archaeologist
+      name: decision-archaeologist
+      description: Reconstructs why a team made a decision by searching the WhyLine
+        decision log, following supersede trails and citing the Jira comment or
+        Confluence page where it was made.
+      source:
+        dir: skills/decision-archaeologist
+      dependencies:
+        tools:
+          - why-decided
+          - search-decisions
+          - get-decision-trail
+          - get-decision-context
+
+  rovo:mcp:
+    - key: whyline-mcp
+      name: WhyLine decision memory
+      tools:
+        - why-decided
+        - search-decisions
+        - get-decision-trail
+        - check-conflicts
+        - propose-decision
+        - supersede-decision
+        - get-decision-context
+
+  action:
+    - key: why-decided
+      name: Why did we decide
+      function: whyDecided
+      actionVerb: GET
+      description: Answers a question such as "why did we choose Postgres?" from the
+        decision log. Returns the current decision, its rationale, alternatives,
+        history and markdown citations to the Jira comment or Confluence page
+        where it was made.
+      inputs:
+        question:
+          title: Question
+          type: string
+          required: true
+          description: The natural-language question about a past decision.
+        project:
+          title: Project key
+          type: string
+          required: false
+          description: Optional Jira project key or Confluence space filter.
+    - key: search-decisions
+      name: Search decisions
+      function: searchDecisions
+      actionVerb: GET
+      description: Keyword search (BM25) over all captured decisions, their rationale
+        and rejected alternatives. Returns ranked decisions with citations.
+      inputs:
+        query:
+          title: Query
+          type: string
+          required: true
+          description: Keywords describing the topic of the decision.
+        includeSuperseded:
+          title: Include superseded
+          type: boolean
+          required: false
+          description: Also return decisions that were later replaced.
+        limit:
+          title: Limit
+          type: integer
+          required: false
+          description: Maximum number of results (default 5).
+        project:
+          title: Project key
+          type: string
+          required: false
+          description: Optional project filter.
+    - key: get-decision-trail
+      name: Get decision trail
+      function: getDecisionTrail
+      actionVerb: GET
+      description: Returns the full history of a decision, oldest first, following
+        supersedes links.
+      inputs:
+        decisionId:
+          title: Decision id
+          type: string
+          required: true
+          description: The id of any decision in the trail.
+    - key: check-conflicts
+      name: Check conflicts
+      function: checkConflicts
+      actionVerb: GET
+      description: Checks planned work (free text or a Jira work item) against earlier
+        decisions and flags possible contradictions, e.g. reintroducing a
+        rejected alternative.
+      inputs:
+        text:
+          title: Text
+          type: string
+          required: false
+          description: Description of the planned work or change.
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item key; defaults to the current work item.
+    - key: propose-decision
+      name: Log a decision
+      function: proposeDecision
+      actionVerb: CREATE
+      description: Records a new decision candidate with its rationale and
+        alternatives so it can be confirmed by the team.
+      inputs:
+        statement:
+          title: Decision
+          type: string
+          required: true
+          description: One-sentence statement of what was decided.
+        rationale:
+          title: Rationale
+          type: string
+          required: false
+          description: Why the decision was made.
+        alternatives:
+          title: Alternatives
+          type: string
+          required: false
+          description: Comma-separated alternatives that were considered and rejected.
+        sourceUrl:
+          title: Source URL
+          type: string
+          required: false
+          description: Link to the meeting notes, page or comment.
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Related Jira work item key.
+    - key: supersede-decision
+      name: Supersede a decision
+      function: supersedeDecision
+      actionVerb: UPDATE
+      description: Replaces an earlier decision with a new one, keeping the history
+        linked so future readers see both and why it changed.
+      inputs:
+        oldDecisionId:
+          title: Old decision id
+          type: string
+          required: true
+          description: Id of the decision being replaced.
+        statement:
+          title: New decision
+          type: string
+          required: true
+          description: One-sentence statement of the new decision.
+        rationale:
+          title: Rationale
+          type: string
+          required: true
+          description: Why the earlier decision changed.
+        sourceUrl:
+          title: Source URL
+          type: string
+          required: false
+          description: Link to where the change was agreed.
+    - key: scan-source
+      name: Scan for decisions
+      function: scanSource
+      actionVerb: TRIGGER
+      description: Scans a Jira work item (description and comments) or a Confluence
+        page for decision statements and stores them as candidates for review.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: Jira work item to scan; defaults to the current one.
+        pageId:
+          title: Page id
+          type: string
+          required: false
+          description: Confluence page id to scan; defaults to the current page.
+    - key: get-decision-context
+      name: Get decision context
+      function: getDecisionContext
+      actionVerb: GET
+      description: Uses the Teamwork Graph to find people, teams and linked pull
+        requests connected to a decision, so the user knows who to ask.
+      inputs:
+        decisionId:
+          title: Decision id
+          type: string
+          required: true
+          description: The decision to enrich.
+
+  trigger:
+    - key: jira-comment-trigger
+      function: onJiraComment
+      events:
+        - avi:jira:commented:issue
+    - key: jira-issue-created-trigger
+      function: onJiraIssueCreated
+      events:
+        - avi:jira:created:issue
+    - key: confluence-page-trigger
+      function: onConfluencePage
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+
+  jira:issuePanel:
+    - key: whyline-issue-panel
+      resource: issue-panel
+      resolver:
+        function: resolver
+      render: native
+      title: WhyLine decisions
+      icon: resource:static;icon.svg
+
+  jira:globalPage:
+    - key: whyline-register
+      resource: register
+      resolver:
+        function: resolver
+      render: native
+      title: WhyLine decision register
+      icon: resource:static;icon.svg
+
+  confluence:contentBylineItem:
+    - key: whyline-page-byline
+      resource: page-byline
+      resolver:
+        function: resolver
+      render: native
+      title: Decisions
+      tooltip: Decisions captured on this page by WhyLine
+      icon: resource:static;icon.svg
+
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: whyDecided
+      handler: index.whyDecided
+    - key: searchDecisions
+      handler: index.searchDecisions
+    - key: getDecisionTrail
+      handler: index.getDecisionTrail
+    - key: checkConflicts
+      handler: index.checkConflicts
+    - key: proposeDecision
+      handler: index.proposeDecision
+    - key: supersedeDecision
+      handler: index.supersedeDecision
+    - key: scanSource
+      handler: index.scanSource
+    - key: getDecisionContext
+      handler: index.getDecisionContext
+    - key: onJiraComment
+      handler: index.onJiraComment
+    - key: onJiraIssueCreated
+      handler: index.onJiraIssueCreated
+    - key: onConfluencePage
+      handler: index.onConfluencePage
+
+resources:
+  - key: issue-panel
+    path: src/frontend/issue-panel.jsx
+  - key: register
+    path: src/frontend/register.jsx
+  - key: page-byline
+    path: src/frontend/page-byline.jsx
+  - key: static
+    path: static
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - read:jira-user
+    - read:confluence-user
+    - read:confluence-content.summary
+    - read:page:confluence
+    - search:confluence
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:page:confluence
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:pull-request:external
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/abcee4f7-92dc-48e1-b715-fafa646b30ae

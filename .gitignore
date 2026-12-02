@@ -1,0 +1,7 @@
+node_modules/
+.npm-cache/
+*.log
+.env
+docs/shots/admin-studio-no-rovo-site.jpg
+docs/shots/*FALSE-POSITIVE*
+.forge/
