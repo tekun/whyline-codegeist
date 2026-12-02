@@ -65,12 +65,13 @@ export function WhoToAsk({ w }) {
       {(w.teams || []).length ? (
         <Text>
           Teams:{' '}
-          {w.teams.map((t, i) => (
+          {w.teams.slice(0, 3).map((t, i) => (
             <React.Fragment key={t.id || i}>
               {i ? ', ' : ''}
               {t.url ? <Link href={t.url} openNewTab>{t.name}</Link> : t.name}
             </React.Fragment>
           ))}
+          {w.teams.length > 3 ? ` and ${w.teams.length - 3} more` : ''}
         </Text>
       ) : null}
       {w.note ? <Text size="small" color="color.text.subtlest">{w.note}</Text> : null}

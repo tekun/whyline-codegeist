@@ -170,27 +170,27 @@ export function createSources({ asUser = false } = {}) {
 // Curated Teamwork Graph queries (persisted, no raw Cypher). Fragment type
 // names must be checked against the live SDL (/gateway/api/graphql/twg/schema)
 // on the dev site; unknown data simply comes back empty, never as an error.
-const Q_PAGE_CONTRIBUTORS = `query WhyLinePageContributors($id: ID!) {
+const Q_PAGE_CONTRIBUTORS = `query whyline_pageContributors($id: ID!) {
   confluencePageContributors(id: $id, first: 10) {
     edges { node { __typename ... on AtlassianUser { id name } } }
   }
 }`;
-const Q_ISSUE_PRS = `query WhyLineIssuePullRequests($id: ID!) {
+const Q_ISSUE_PRS = `query whyline_issuePullRequests($id: ID!) {
   jiraWorkItemLinkedExternalPullRequests(id: $id, first: 10) {
     edges { node { __typename ... on ExternalPullRequest { id displayName url status } } }
   }
 }`;
-const Q_USER_TEAMS = `query WhyLineUserTeams($userId: ID!) {
+const Q_USER_TEAMS = `query whyline_userTeams($userId: ID!) {
   atlassianUserInTeams(userId: $userId, first: 10) {
     edges { node { __typename ... on AtlassianTeam { id displayName profileUrl } } }
   }
 }`;
-const Q_PAGE_OWNERS = `query WhyLinePageOwners($id: ID!) {
+const Q_PAGE_OWNERS = `query whyline_pageOwners($id: ID!) {
   confluencePageOwners(id: $id, first: 5) {
     edges { node { __typename ... on AtlassianUser { id accountId name } } }
   }
 }`;
-const Q_TEAM_MEMBERS = `query WhyLineTeamMembers($teamAri: ID!) {
+const Q_TEAM_MEMBERS = `query whyline_teamMembers($teamAri: ID!) {
   atlassianTeamMembers(teamAri: $teamAri, first: 10) {
     edges { node { __typename ... on AtlassianUser { id accountId name } } }
   }
@@ -202,10 +202,26 @@ function nodesOf(json, field) {
 
 /** Teamwork Graph enrichment (asUser only, per platform rules). */
 export function createGraph({ cloudId }) {
-  async function run(query, variables) {
-    const res = await api.asUser().requestTeamworkGraph(query, variables);
+  // One graph per request: share identical lookups (several flagged decisions
+  // usually have the same decision maker) and retry a failed call once.
+  const cache = new Map();
+  function run(query, variables) {
+    const key = query + JSON.stringify(variables || {});
+    if (!cache.has(key)) {
+      const p = runOnce(query, variables).catch(() => runOnce(query, variables));
+      p.catch(() => cache.delete(key));
+      cache.set(key, p);
+    }
+    return cache.get(key);
+  }
+  async function runOnce(query, variables) {
+    // Teamwork Graph requires a named operation shaped `<company>_<operation>`.
+    const operationName = /query\s+(\w+)/.exec(query)?.[1];
+    // (@forge/api adds the installation's X-Query-Context automatically.)
+    const res = await api.asUser().requestTeamworkGraph(query, variables, operationName);
     const body = typeof res?.json === 'function' ? await res.json() : res;
-    if (body?.errors?.length && !body?.data) throw new Error(body.errors.map((e) => e.message).join('; ').slice(0, 300));
+    const allNull = !body?.data || Object.values(body.data).every((v) => v == null);
+    if (body?.errors?.length && allNull) throw new Error(body.errors.map((e) => e.message).join('; ').slice(0, 300));
     return body;
   }
   const userAri = (accountId) => `ari:cloud:identity::user/${accountId}`;

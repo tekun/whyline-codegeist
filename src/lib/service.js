@@ -117,6 +117,8 @@ export function createService({ store: rawStore, sources = {}, graph = null, now
     const add = (p) => {
       const k = p.accountId || p.name;
       if (!p.name || seen.has(k)) return;
+      // Skip automation/service accounts ("config-fy26-bot"): nobody to ask.
+      if (p.from === 'Teamwork Graph' && /(^|[-_\s])bot([-_\s]|$)|automation for/i.test(p.name)) return;
       seen.add(k);
       people.push(p);
     };
@@ -158,6 +160,8 @@ export function createService({ store: rawStore, sources = {}, graph = null, now
       if (r.severity === 'related') continue;
       const d = await store.get(r.decision.id);
       if (!d) continue;
+      // Stored (trigger-time) results may predate later links or reviews.
+      r.decision = publicView(d);
       r.whoToAsk = await whoToAsk(d);
       lines.push(`"${r.decision.statement}": ${r.whoToAsk.text}`);
     }

@@ -345,6 +345,11 @@ permissions:
     - read:graph:pull-request:external
 
 app:
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   runtime:
     name: nodejs24.x
     memoryMB: 256

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Button, Heading, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, { Button, Heading, Inline, Link, Lozenge, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import { DecisionCard, WhoToAsk } from './common';
 
@@ -34,7 +34,22 @@ function IssuePanel() {
         <SectionMessage appearance="warning" title="This work may contradict an earlier decision">
           {flagged.map((r) => (
             <Stack key={r.decision.id} space="space.050">
-              <Text>{r.decision.statement} ({r.reasons.join('; ')})</Text>
+              <Inline space="space.100">
+                <Lozenge appearance={r.severity === 'conflict' ? 'removed' : 'moved'}>{r.severity === 'conflict' ? 'conflict' : 'possible conflict'}</Lozenge>
+              </Inline>
+              <Text weight="bold">{r.decision.statement}</Text>
+              <Text size="small">{r.reasons.join('; ')}</Text>
+              {r.decision.rationale ? <Text>Why: {r.decision.rationale}</Text> : null}
+              <Text size="small">
+                Source: {r.decision.source?.url ? <Link href={r.decision.source.url} openNewTab>{r.decision.source.title || 'source'}</Link> : (r.decision.source?.title || 'unknown')}
+                {(r.decision.alsoRecordedIn || []).length ? '; also recorded in: ' : ''}
+                {(r.decision.alsoRecordedIn || []).map((l, i) => (
+                  <React.Fragment key={l.url || l.decisionId || i}>
+                    {i ? ', ' : ''}
+                    {l.url ? <Link href={l.url} openNewTab>{l.title}</Link> : l.title}
+                  </React.Fragment>
+                ))}
+              </Text>
               <WhoToAsk w={r.whoToAsk} />
             </Stack>
           ))}

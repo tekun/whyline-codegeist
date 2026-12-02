@@ -127,6 +127,8 @@ export function alternativeFromReason(reason, statement) {
 export function normalizeStatement(sentence) {
   return sentence
     .replace(/^\s*(scratch that|ok(ay)?(\s+so)?|alright|update)\b[\s,:\-–]+/i, '')
+    // Leading meeting context ("After the review with sales, we agreed to ...").
+    .replace(/^\s*(after|following|during|in|at)\b[^,]{3,80},\s*(?=we\s+(have\s+)?(all\s+)?(agreed|decided)\b)/i, '')
     .replace(/^\s*(decision|final decision|final answer|done deal|verdict|bottom line|agreed|outcome|conclusion|resolution|approved|signed off)(\s+(made|by\s+[A-Z][\w.-]*(\s+[A-Z][\w.-]*)?))?\s*[:\-–]\s*/i, '')
     .replace(RATIONALE_RE, '')
     .replace(/[\s,;:.!\-]+$/, '')

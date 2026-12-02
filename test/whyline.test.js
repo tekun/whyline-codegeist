@@ -355,3 +355,18 @@ test('issue panel refresh adds who to ask to a stored (trigger-time) conflict ch
   const ctx = await ui.context(live.results[0].decision.id);
   assert.ok(ctx.whoToAsk.people.length >= 1);
 });
+
+test('meeting-context prefix is stripped from the statement', () => {
+  const [d] = extractFromText('After the review with sales, we agreed to keep the beta waitlist open until launch day since it is our best lead source.', { type: 'jira-comment', id: 'x', url: 'https://x' });
+  assert.ok(d, 'decision captured');
+  assert.equal(d.statement.startsWith('We agreed to keep the beta waitlist open'), true, d.statement);
+});
+
+test('who to ask skips bot accounts returned by the Teamwork Graph', async () => {
+  const store = createMemoryStore();
+  const graph = { whoToAsk: async () => ({ people: [{ name: 'config-fy26-bot', accountId: 'b1' }, { name: 'Max Taylor', accountId: 'm1', role: 'member of Team Pulse' }], teams: [] }) };
+  const svc = createService({ store, graph });
+  const d = await svc.proposeDecision({ statement: 'Use per-seat pricing', rationale: 'predictable revenue', owner: { name: 'Maya', accountId: 'u1' } });
+  const w = await svc.whoToAsk(d.id);
+  assert.deepEqual(w.people.map((p) => p.name), ['Maya', 'Max Taylor']);
+});
